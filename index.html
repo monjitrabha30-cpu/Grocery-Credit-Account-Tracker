@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grocery Credit Account Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      bprder-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h1 {
+      color: #333;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid #667eea;
+    }
+
+    .summary-card.warning {
+      border-left-color: #ff4757;
+    }
+
+    .summary-card.success {
+      border-left-color: #2ed573;
+    }
+
+    .summary-card h3 {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .sumamry-card .amount {
+      color: #333;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .controls {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .controls h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .from-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 15px;
+      align-items: end;
+    }
+
+    .from-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .from-group lable {
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    input, select {
+      padding: 12px 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #fafbfc;
+    }
+
+    input:focus, select: focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-payment {
+      background: linear-gradient(45deg, #2ed573, #26de81);
+    }
+
+    .btn-payment:hover {
+      box-shadow: 0 10px 25px rgba(46, 213, 115, 0.3);
+    }
+
+
+    .month-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .month-nav button {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .month-nav h2 {
+      color: #333;
+      font-size: 1.8rem;
+    }
+
+    .calender {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 30px;
+    }
+
+    .calender-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .calender-header {
+      text-align: center;
+      font-weight: bold;
+      color: #667eea;
+      padding: 10px;
+      background: #f5f7fa;
+      border-radius: 8px;
+    }
+
+    .calender-day {
+      min-height: 120px;
+      padding: 10px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+      position: relative;
+    }
+
+    .calender-day:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .calender-day.empty {
+      background: #f5f7fa;
+      cursor: default;
+    }
+
+    .calender-day.empty:hover {
+      transform: none;
+      box-shadow: none;
+      border-radius: #e1e5e9;
+    }
+
+    .calender-day.today {
+      border-color: #2ed573;
+      background: #f0fdf4;
+    }
+
+    .calender-day.has-data {
+      background: #eff6ff;
+    }
+
+    .day-number {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .day-purchase {
+      font-size: 0.85rem;
+      color: #ff4757;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .day-payment {
+      font-size: 0.85rem;
+      color: #2ed573;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .day-pending {
+      font-size: 0.9rem;
+      color: #667eea;
+      font-weight: bold;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e1e5e9;
+    }
+
+    .transaction-history {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .transaction-history h2 {
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+
+    .transaction-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #e1e5e9;
+      transition: background 0.3s ease;
+    }
+
+    .transaction-item:hover {
+      background: #f5f7fa;
+    }
+
+    .transaction-date {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .transaction-type {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .transaction-type.purchase {
+      background: #ffe5e5;
+      color: #ff4757;
+    }
+
+    .transaction-type.payment {
+      background: #e5ffe5;
+      color: #2ed573;
+    }
+
+    .transaction-amount {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .transaction-amount.purchase {
+      color: #ff4757;
+    }
+
+    .transaction-amount.payment {
+      color: #2ed573;
+    }
+
+    .delete-btn {
+      background: #ff4757;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 10px;
+    }
+
+    .delete-btn:hover {
+      background: #ff3742;
+    }
+
+    .download-section {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .download-btn {
+      background: linear-gradient(45deg, #ffa502, #ff6348);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    @media (max-width: 968px) {
+      .from-row {
+        grid-template-columns: 1fr;
+      }
+    
+      .calender-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .calender-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📒 Grocery Credit Account Tracker</h1>
+      <p>Track your daily purchase and payment with running balance</p>
+    </div>
+
+    <div class="summary-cards">
+      <div class="summary-card warning">
+        <h3>Current Pending Amount</h3>
+        <div class="amount" id="currentPending">₹0</div>
+      </div>
+      </div class="summary-card">
+        <h3>Total Purchases</h3>
+        <div class="amount" id="totalPurchase">₹0</div>
+      </div>
+      <div class="summary-card success">
+        <h3>Total Payments</h3>
+        <div class="amount" id="totalPayment">₹0</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <h2>➕ Add Transaction</h2>
+      <div class="from-row">
+        <div class="from-group">
+          <lable for="transDate">Date:</lable>
+          <input type="date" id="trsnaDate" required>
+        </div>
+        <div class="from-group">
+          <lable for="transType">Type:</lable>
+          <select id="transType">
+            <option value="purchase">Purchase</option>
+            <option value="payment">Payment/Clearing</option>
+          </select>
+        </div>
+        <div class="from-group">
+          <lable for="transAmount">Amount (₹):</lable>
+          <input type="number" id="transAmount" placeholder="Enter amount" min="0" step="0.01">
+        </div>
+        <button class="btn" onclick="addTransaction()">Add</button>
+      </div>
+    </div>
+
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)"><- Previous</button>
+      <h2 id="currentMonth">October 2025</h2>
+      <button onclick="changeMonth(1)">Next -></button>
+    </div>
+
+    <div class="calendar">
+      <div class="calendar-grid" id="calendarGrid">
+        <!-- Calendar will be generated here -->
+      </div>
+    </div>
+
+    <div class="download-section">
+      <button class="download-btn" onclick="downloadCSV()">📥 Download CSV Report</button>
+      <button class="download-btn" onclick="resetData()">🔄 Reset All Data</button>
+    </div>
+
+    <div class="transaction-history">
+      <h2>📋 Transaction History</h2>
+      <div id="transactionList">
+        <!-- Transactions will be listed here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize data
+    let transactions = JSON.parse(localStorage.getItem('creditTransaction')) || [];
+    let transactions = 9; // October (0-index)
+    let currentYear = 2025;
+
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', November', 'December'];
+
+    // Set today's date as default
+    document.getElementById('transDate').valueAsDate = new Date();
+
+    function addTransaction() {
+      const date = document.getElementById('transDate').value;
+      const type = document.getElementById('transType').value;
+      const amount = parseFloat(document.getElementById('transAmount').value);
+    
+      if (!date || !amount || amount <= 0) {
+        alert('Please fill in all fields with valid values!');
+        return;
+      }
+
+      const transacton = {
+        date: date,
+        type: type,
+        amount: amount,
+        id: Date.now()
+      };
+
+      transactions.push(transaction);
+      transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      localStorage.setItem('creditTransactions', JSON.stringify(transactions));
+    
+      document.getElementById('transAmount').value = ";
+
+      updateAll();
+      alert(Transaction added successfully!);
+    }
+
+    function delete Transaction(id) {
+      if (confirm('Are you sure you want to delete this transaction?)) {
+        transactions = transactions.filter(t => t.id !== id);
+        localStorage.setItem('creditTransactions', JSON.stringify(transactions));
+        updateAll();
+      }
+    }
+
+    function calculateRunningBalance(upToDate) {
+      let balance =0;
+      const sortedTransactions = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      for (const trans of sortedTransactions) {
+        if (new Date(trans.date) > new Date(upToDate)) break;
+
+        if (trans.type === 'purchase') [
+          balance += trans.amount;
+        } else {
+          balance -= trans.amount;
+        }
+      }
+ 
+      return balance;
+    }
+
+    function getDayData(date) {
+      const dateStr = date.toISOString().split('T')[0];
+      const dayTransactions = transactions.filter(t => t.date === dateStr);
+
+      let purchase = 0;
+      let payments = 0;
+
+      dayTransactions.forEach(t => {
+        if (t.type === 'purchase') {
+          purchase += t.amount;
+        } else {
+          payment += t.amount;
+        }
+      });
+
+      const pendingAmount = calculateRunningBalance(dateStr);
+   
+      return { purchase, payment, pendingAmount, hasData: dayTransactions.length > 0};
+    }
+
+    function generateCalender() {
+      const grid = document.getElementById('calenderGrid');
+      grid.innerHTML = ";
+
+      const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      weekDays.forEach(day => {
+        const header = document.createElement('div');
+        header.className = 'calender-header';
+        header.textContent = day;
+        grid.appendChild(header);
+      });
+
+      const firstDay = new Date(currentYear, currentMonthIndex, 1);
+      const lastDay = new Date(currentYear, currentMonthIndex + 1, 0);
+      const startingDayOfWeek = firstDay.getDay();
+      const daysInMonth = lastDay.getDate();
+  
+      // Empty ceels before month starts
+      for (let i = 0; i <startingDayOfWeek; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calender-day empty';
+        grid.appendChild(emptyDay);
+      }
+
+      // Days of the month
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dayDate = new Date(currentYear, currentMonthIndex, day);
+        const dayData = getDayData(dayDate);
+
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'clender-day';
+        
+        if (dayData.hasData) {
+          dayDiv.classList.add('has-data');
+        }
+
+        const today = new Date();
+        if (dayDate.toDateString() === today.toDateString()) {
+          dayDiv.classList.add('today');
+        }
+
+        let content = <div class="day-number">${day}</div>;
+
+        if (dayData.purchases > 0) {
+          content += <div class="day-purchase">Purchase: ₹${dayData.puschase}</div>;
+        }
+ 
+        if (dayData.payments > 0) {
+          content += <div class="day-payment">Payment: ₹${dayData.purchases}</div>;
+        }
+
+        if (dayData.payments > 0) {
+          content += <div class="day-payment">Payment: ₹${dayData.payments}</div>;
+        }
+
+        if (dayData.hasData) {
+          content += <div class="day-pending">Pending: ₹${dayData.pendingAmount. toFixed(2)}</div>;
+        }
+
+        dayDiv.innerHTML = content;
+        grid.appendChild(dayDiv);
+      }
+    }
+
+    function changeMonth(delta) {
+      currentMonthIndex += delta;
+
+      if (currentMonthIndex > 11) {
+        currentMonthIndex = 0;
+        currentYear++;
+      } else if (currentMonthIndex < 0) {
+        currentMonthIndex = 11;
+        currentYear--;
+      }
+
+      // Limit to December 2025
+      if (currentYear > 2025 || (currentYear === 2025 && currentMonthIndex > 11)) {
+        currentYear = 2025;
+        currentMonthIndex = 11;
+      }
+
+      // Limit to start date (October 2025)
+      if (currentYear < 2025 || (currentYear === 2025 && currentMonthIndex < 9)) {
+        currentYear = 2025;
+        currentMonthIndex = 9;
+      }
+  
+      document.getElementById('currentMonth').textContent = ${monthNames[currentMonthIndex]} ${currentYear};
+      generateCalender();
+    }
+
+    function updateSummary() {
+      let totalPurchases = 0;
+      let totalPayments = 0;
+
+      transactions.forEach(t => {
+        if (t.type === 'purchase') {
+          totalPurchase += t.amount;
+        } else {
+          totalPayments += t.amount;
+        }
+      });
+
+      const currentPending = totalPurchase - totalPayments;
+
+      document.getElementById('currentPending').textContent = ₹${currentPending.toFixed(2)};
+      document.getElementById('totalPurchases').textContent = ₹${totalPurchases.toFixed(2)};
+      document.getElementById('totalPayments').textContent = ₹${totalPayments.toFixed(2)};
+    }
+
+    function updateTransactionHistory() {
+      const list = document.getElementsById('transactionList');
+      list.innerHTML = ";
+
+      const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) -new Date(a.date));
+
+      sortedTransactions.forEach(trans => {
+        const item = document.createElement('div');
+l       item.className = 'transaction-item';
+
+        const pendingAfter = calculateRunningBalance(trans.date);
+
+        item.innerHTML = `
+          <div>
+            <div class="transaction-date">${new Date(trans.date).toLocaleDateString('en-GB')}</div>
+            <span class="transaction-type ${trans.type}">${trans.type === 'purchase' ? 'Purchase' : 'Payment'}</span>
+          </div>
+          <div style="text-align: right;">
+            <div class="transaction-amount ${trans.type}">
+              ${trans.type === 'purchase' ? '+' '-'}₹${trans.amount.toFixed(2)}
+            </div>
+            <div style="font-size: 0.85rem; color: #667eea; font-weight: 600;">
+              Pending: ₹${pendingAfter.toFixed(2)}
+            </div>
+          </div>
+          <button class="delete-btn" onclick="deleteTransaction(${trans.id})">Delete</button>
+        `;
+
+        list.appendChild(item);
+      });
+
+      if (sortedTransactions.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No transactions yet</p>';
+      }
+    }
+
+    function downloadCSV() {
+      if (transactions.lenght === 0) {\
+        alert('NO transactions to download!');
+        return;
+      }
+
+      const csvData = [
+        ['Grocery Credit Account Report'],
+        [`Generated on: ${new Date().toLocaleDateString()}`],
+        [],
+        ['Date', 'Type', 'Amount', 'Pending Balance'],
+      ];
+
+      const sortedTransactions = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      sortedTransactions.forEach(trans => {
+        const pending = caltulateRunningBalance(trans.date);
+        cvsData.push([
+          trans.date,
+          trans.type === 'purchase' ? 'Purchase' : 'Payment',
+          ₹${trans.amount.toFixed(2)},
+          ₹${pending.toFixed(2)}
+        ]);
+      });
+
+      let totalPurchase = 0;
+      let totalPayments = 0;
+      transactions.forEach(t => {
+        if (t.type === 'purchase') totalPurchase += t.amount;
+        else totalPayments += t.amount;
+      });
+
+      csvData.push(
+        [],
+        ['SUMMARY'],
+        ['Total Purchase', ₹${totalPurchases.toFixed(2)}],
+        ['Total Payments', ₹${totalPayments.toFixed(2)}],
+        ['Current Pending', ₹${totalPurchases - totalPayments).toFixed(2)}]
+      );
+
+      const csvContent = csvData.map(row =>
+        row.map(field => {
+          if (typeof field === 'string' && (field.includes(',') || field.includes(''''))) {
+            return '''' + field.replace(/''/g, '''''') + '''';
+          }
+          return field;
+        }).join(',')
+      ).join('/n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', Grocery_Credit_Report_${new Date().toISOString().split('T')[0].csv);
+      link.style.visibility = 'hidden';
+      document.body.appendedChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function resetData() {
+      if (confirm('Are you sure want to delete all transaction data? This cannot be undone!')) {
+        transactions = [];
+        localStorage.setItem('creditTransactions', JSON.stringify(transactions));
+        updateAll();
+        alert('All data has been reset!');
+      }
+    }
+
+    function updateAll() {
+      generateCalender();
+      updateSummary();
+      updateTransactionHistory();
+    }
+
+    // Initialize
+    document.getElementsById('currentMonth').textContent = ${monthNamesIndex]} ${currentYear};
+    updateAll();
+  </script>
+</body>
+</heml>
+              
